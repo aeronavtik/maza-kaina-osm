@@ -1,4 +1,4 @@
-# Ежедневная выгрузка магазинов, аптек, торговых центров и ориентиров Литвы из OpenStreetMap
+# Еженедельная выгрузка магазинов, аптек, торговых центров и ориентиров Литвы из OpenStreetMap
 # для карты магазинов maza-kaina.lt (копия workflow aeronavtik/mazacena-osm с литовскими данными). Результат публикуется на GitHub Pages:
 #   https://<пользователь>.github.io/<репозиторий>/meta.json, food.json, other.json, places.json
 
@@ -6,9 +6,16 @@ name: OSM export
 
 on:
   schedule:
-    # 00:45 UTC = 02:45 / 03:45 по Вильнюсу: свежая выгрузка Geofabrik к этому времени готова
-    - cron: '45 0 * * *'
+    # Раз в неделю (решение владельца 16.12.2026: магазины меняются редко). Расписание GitHub опаздывает, бывает на 10–12 часов:
+    # сайт проверяет выгрузку каждую ночь и загружает её, когда она новая.
+    # Вторник — запасной запуск: если субботняя выгрузка вышла, он сразу заканчивается
+    - cron: '35 16 * * 6'
+    - cron: '35 16 * * 2'
   workflow_dispatch:
+  # правка выгрузки сразу проверяет себя запуском
+  push:
+    branches: [main]
+    paths: ['.github/workflows/osm-export.yml', 'build.php']
 
 permissions:
   contents: write
@@ -22,7 +29,7 @@ concurrency:
 jobs:
   export:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150
     environment:
       name: github-pages
       url: ${{ steps.deploy3.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy1.outputs.page_url }}
@@ -37,35 +44,58 @@ jobs:
       - name: Download Lithuania extract (Geofabrik)
         id: download
         run: |
-          # «latest» у Geofabrik иногда ведёт на ещё не выложенный файл (23.11.2026: lithuania-261122 → 404),
-          # тогда берём последний доступный файл с датой из списка папки
-          base=https://download.geofabrik.de/europe/lithuania
-          # get адрес повторы: причина неудачи видна в аннотациях запуска
-          get() {
-            local code=0
-            curl -sSfL --retry "$2" --retry-delay 60 --retry-all-errors --connect-timeout 30 --max-time 240 --speed-limit 100000 --speed-time 60 -o lithuania.osm.pbf "$1" || code=$?
-            if [ "$code" -ne 0 ]; then echo "::warning::$1: curl $code"; fi
-            return "$code"
-          }
-          if get "$base/lithuania-latest.osm.pbf" 4; then exit 0; fi
-          files=$(curl -sSfL --retry 3 --retry-delay 30 --retry-all-errors --connect-timeout 30 --max-time 60 "$base/" | grep -oE 'lithuania-[0-9]{6}\.osm\.pbf' | sort -ru | sed -n '1,2p') || true
-          if [ -z "$files" ]; then echo "::warning::список файлов $base/ не загрузился"; fi
-          for f in $files; do
-            echo "::warning::lithuania-latest недоступен, пробую $f"
-            if get "$base/$f" 1; then exit 0; fi
-          done
-          # Geofabrik не отвечает (curl 7 — нет соединения ~6 минут: Эстония 28.11 и 06.12, Литва 02.12.2026): второй заход через
-          # 15 минут, потом — пропуск дня, если опубликованная выгрузка свежая: сайт берёт вчерашнюю, письмо о сбое не нужно
-          echo "::warning::Geofabrik не отвечает, второй заход через 15 минут"
-          sleep 900
-          if get "$base/lithuania-latest.osm.pbf" 2; then exit 0; fi
+          # Запасной запуск по расписанию не нужен, если выгрузке меньше пяти дней (432000 с)
           generated=$(curl -sSfL --retry 3 --max-time 30 "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/meta.json" | grep -oE '"generated":"[^"]+"' | cut -d'"' -f4) || true
-          if [ -n "$generated" ] && [ $(( $(date +%s) - $(date -d "$generated" +%s) )) -lt 259200 ]; then
-            echo "::warning::Geofabrik недоступен: выгрузка за сегодня пропущена, на сайте остаётся выгрузка от $generated"
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -n "$generated" ] && [ $(( $(date +%s) - $(date -d "$generated" +%s) )) -lt 432000 ]; then
+            echo "Выгрузка от $generated свежая, новая не нужна"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          echo "::error::Geofabrik недоступен, а опубликованной выгрузке больше трёх суток (${generated:-meta.json не прочитан})"
+          # Geofabrik с 13.12.2026 то не отвечает, то отдаёт около 1 МБ/с: 225 МБ не успевали за 4 минуты, каждая попытка начиналась
+          # с нуля, и 14 и 16.12 запуски упёрлись в лимит 60 минут. Теперь обрыв продолжается с того же места, целость проверяется
+          # по md5, заходов три с паузой 15 минут. Причина неудачи видна в аннотациях запуска.
+          base=https://download.geofabrik.de/europe/lithuania
+          deadline=$(( SECONDS + 120 * 60 ))
+          # get <адрес файла> <минут на всё>
+          get() {
+            local end=$(( SECONDS + $2 * 60 )) code try md5
+            [ "$end" -le "$deadline" ] || end=$deadline
+            rm -f lithuania.osm.pbf
+            for try in 1 2 3 4 5 6 7 8; do
+              [ "$SECONDS" -lt "$end" ] || break
+              code=0
+              curl -sSfL -C - --connect-timeout 30 --max-time $(( end - SECONDS )) --speed-limit 50000 --speed-time 60 -o lithuania.osm.pbf "$1" || code=$?
+              if [ "$code" -eq 0 ]; then
+                md5=$(curl -sSfL --retry 5 --retry-delay 20 --retry-all-errors --connect-timeout 30 --max-time 60 "$1.md5" | cut -c1-32) || true
+                if [ -n "$md5" ] && [ "$(md5sum < lithuania.osm.pbf | cut -c1-32)" = "$md5" ]; then
+                  echo "$1: $(stat -c %s lithuania.osm.pbf) байт, md5 совпал"; return 0
+                fi
+                echo "::warning::$1: md5 не совпал или не загрузился"; return 1
+              fi
+              echo "::warning::$1: попытка $try, curl $code, скачано $(stat -c %s lithuania.osm.pbf 2>/dev/null || echo 0) байт"
+              sleep 30
+            done
+            return 1
+          }
+          for round in 1 2 3; do
+            if [ "$round" -gt 1 ]; then
+              [ $(( SECONDS + 900 )) -lt "$deadline" ] || break
+              echo "::warning::Geofabrik не отвечает, заход $round через 15 минут"; sleep 900
+            fi
+            # «latest» иногда ведёт на ещё не выложенный файл (23.11.2026: lithuania-261122 → 404): берём файлы с датой из списка папки
+            files=$(curl -sSfL --retry 3 --retry-delay 30 --retry-all-errors --connect-timeout 30 --max-time 60 "$base/" | grep -oE 'lithuania-[0-9]{6}\.osm\.pbf' | sort -ru | sed -n '1,2p') || true
+            if [ -z "$files" ]; then echo "::warning::список файлов $base/ не загрузился"; fi
+            for f in $files; do
+              if get "$base/$f" 40; then exit 0; fi
+            done
+          done
+          # Пропуск дня, если опубликованная выгрузка свежая: сайт берёт вчерашнюю, письмо о сбое не нужно
+          if [ -n "$generated" ] && [ $(( $(date +%s) - $(date -d "$generated" +%s) )) -lt 777600 ]; then
+            echo "::warning::Geofabrik недоступен: выгрузка пропущена, на сайте остаётся выгрузка от $generated"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::Geofabrik недоступен, а опубликованной выгрузке больше девяти дней (${generated:-meta.json не прочитан})"
           exit 1
 
       - name: Cut Lithuania by its official border
