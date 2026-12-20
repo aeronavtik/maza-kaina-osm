@@ -1,23 +1,27 @@
 # Maža-Kaina OSM export (Литва)
 
+Lietuvos parduotuvių ištrauka iš OpenStreetMap, atnaujinama kas savaitę, skirta [Maža-Kaina.lt parduotuvių žemėlapiui](https://maza-kaina.lt/parduotuves/):
+maisto prekių parduotuvės, prekybos centrai, vaistinės, kitos parduotuvės, orientyrai ir taromatai. Failai yra GitHub Pages
+Overpass API atsakymo formatu, aprašymas: https://aeronavtik.github.io/maza-kaina-osm/. Duomenys © OpenStreetMap bendraautoriai, ODbL.
+[Maža-Kaina.lt](https://maza-kaina.lt/) renka Lietuvos parduotuvių tinklų akcijų leidinius vienoje vietoje.
+
 Еженедельная выгрузка из OpenStreetMap для [карты магазинов](https://maza-kaina.lt/parduotuves/) сайта [Maža-Kaina.lt](https://maza-kaina.lt/): продуктовые магазины
 и торговые центры, аптеки и промтовары, ориентиры (станции, автовокзалы, рынки, самоуправления, больницы, почта,
 церкви, музеи) и автоматы приёма тары — только Литва, обрезка по официальной границе.
 
-Копия [aeronavtik/mazacena-osm](https://github.com/aeronavtik/mazacena-osm) (выгрузка mazacena.lv) с литовскими
-границей (`ISO3166-1=LT`), тегом `name:lt` и сетями (одежда NEW YORKER, книжные Pegasas и Humanitas, электроника,
+Литовские особенности: граница по `ISO3166-1=LT`, тег `name:lt`, сети (одежда NEW YORKER, книжные Pegasas и Humanitas, электроника,
 зоотовары, агромагазины).
 
 Зачем: без выгрузки сайт берёт данные OSM из общих серверов Overpass, а они часто перегружены (21.11.2026 все
 четыре публичных сервера отвечали 502/504 даже на маленькие запросы). Тогда в карту не попадают сети без своего
 источника (Maxima, Iki, Rimi, Norfa, аптеки, Senukai и др.), торговые центры, тароматы и ориентиры.
 
-Каждую ночь (00:45 UTC) GitHub Actions:
+Раз в неделю (суббота, запасной запуск — вторник) GitHub Actions:
 
 1. скачивает свежую выгрузку Литвы с [Geofabrik](https://download.geofabrik.de/europe/lithuania.html) (~220 МБ);
 2. вырезает Литву по границе и оставляет нужные объекты утилитой [osmium](https://osmcode.org/osmium-tool/);
 3. `build.php` пишет файлы в формате ответа Overpass API (`food.json`, `other.json`, `places.json`, `meta.json`);
-4. публикует их на GitHub Pages.
+4. публикует их на GitHub Pages вместе с литовской страницей `index.html` (описание выгрузки, 20.12.2026).
 
 Если объектов подозрительно мало, выгрузка не публикуется, и на Pages остаются прежние файлы.
 

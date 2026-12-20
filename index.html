@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lietuvos parduotuvės iš OpenStreetMap – Maža-Kaina.lt parduotuvių žemėlapio duomenys</title>
+<meta name="description" content="Kas savaitę atnaujinamas Lietuvos maisto prekių parduotuvių, vaistinių, prekybos centrų ir taromatų sąrašas iš OpenStreetMap. Iš jo sudarytas Maža-Kaina.lt parduotuvių žemėlapis.">
+<style>
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#222;max-width:46rem;margin:0 auto;padding:2rem 1.2rem}
+h1{font-size:1.6rem;line-height:1.3}
+code{background:#f2f2f2;padding:.1em .3em;border-radius:3px}
+a{color:#0b6b3a}
+footer{margin-top:3rem;font-size:.9rem;color:#666}
+</style>
+</head>
+<body>
+<h1>Lietuvos parduotuvės iš OpenStreetMap</h1>
+
+<p>Čia yra <a href="https://maza-kaina.lt/parduotuves/">Maža-Kaina.lt parduotuvių žemėlapio</a> pradiniai duomenys. Jie paimti
+iš OpenStreetMap: maisto prekių parduotuvės ir prekybos centrai, vaistinės, statybos, namų, elektronikos, drabužių ir knygų
+parduotuvės, taromatai visoje Lietuvoje.</p>
+
+<p id="meta">Duomenys atnaujinami kartą per savaitę.</p>
+
+<h2>Failai</h2>
+<ul>
+<li><a href="meta.json"><code>meta.json</code></a>: kada padaryta ištrauka ir kiek joje objektų</li>
+<li><a href="food.json"><code>food.json</code></a>: maisto prekių parduotuvės ir prekybos centrai</li>
+<li><a href="other.json"><code>other.json</code></a>: vaistinės ir kitos parduotuvės</li>
+<li><a href="places.json"><code>places.json</code></a>: orientyrai (geležinkelio ir autobusų stotys, turgūs, savivaldybės, ligoninės, paštai, bažnyčios, muziejai) ir taromatai</li>
+</ul>
+<p>Failų formatas toks pat kaip Overpass API atsakymo.</p>
+
+<h2>Klaidos ir pataisymai</h2>
+<p>Neteisingą darbo laiką, adresą ar jau uždarytą parduotuvę galima pataisyti pačiame
+<a href="https://www.openstreetmap.org/">OpenStreetMap</a>. Pataisymas pateks į kitos savaitės ištrauką. Dalies didžiųjų
+tinklų parduotuves žemėlapis ima iš pačių tinklų svetainių.</p>
+
+<h2>Kur naudojami duomenys</h2>
+<p><a href="https://maza-kaina.lt/">Maža-Kaina.lt</a> renka Lietuvos parduotuvių tinklų akcijų leidinius vienoje vietoje.
+Parduotuvių žemėlapyje matyti artimiausios parduotuvės, jų darbo laikas ir taromatai.</p>
+
+<p>Ištraukos kodas: <a href="https://github.com/aeronavtik/maza-kaina-osm">github.com/aeronavtik/maza-kaina-osm</a>.</p>
+
+<footer>Duomenys © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap bendraautoriai</a>, licencija ODbL.</footer>
+
+<script>
+fetch('meta.json').then(function (r) { return r.json(); }).then(function (m) {
+  var d = new Date(m.generated), c = m.counts || {}, n = function (x) { return (x || 0).toLocaleString('lt-LT'); };
+  document.getElementById('meta').textContent = 'Paskutinė ištrauka ' + d.toLocaleDateString('lt-LT') + ': maisto prekių parduotuvių ir prekybos centrų '
+    + n(c.food) + ', kitų parduotuvių ' + n(c.other) + ', orientyrų ir taromatų ' + n(c.places) + '. Duomenys atnaujinami kartą per savaitę.';
+}).catch(function () {});
+</script>
+</body>
+</html>
