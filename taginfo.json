@@ -4,12 +4,12 @@
     "data_url": "https://raw.githubusercontent.com/aeronavtik/maza-kaina-osm/main/taginfo.json",
     "data_updated": "20261220T185144Z",
     "project": {
-        "name": "Maža-Kaina.lt store map",
+        "name": "Promolet.lt store map",
         "description": "Map of grocery stores, pharmacies, hardware stores and shopping centres in Lithuania, with opening hours and links to the chains' current leaflets.",
-        "project_url": "https://maza-kaina.lt/parduotuves/",
+        "project_url": "https://promolet.lt/parduotuves/",
         "doc_url": "https://github.com/aeronavtik/maza-kaina-osm#readme",
-        "icon_url": "https://maza-kaina.lt/templates/tmpl/images/favicons/favicon-16x16.png",
-        "contact_name": "Maža-Kaina.lt",
+        "icon_url": "https://promolet.lt/templates/tmpl/images/favicons/favicon-16x16.png",
+        "contact_name": "Promolet.lt",
         "contact_email": "support@maza-kaina.lt"
     },
     "tags": [
