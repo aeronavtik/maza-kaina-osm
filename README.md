@@ -1,11 +1,11 @@
-# Maža-Kaina OSM export (Литва)
+# Promolet.lt OSM export (Литва)
 
-Lietuvos parduotuvių ištrauka iš OpenStreetMap, atnaujinama kas savaitę, skirta [Maža-Kaina.lt parduotuvių žemėlapiui](https://maza-kaina.lt/parduotuves/):
+Lietuvos parduotuvių ištrauka iš OpenStreetMap, atnaujinama kas savaitę, skirta [Promolet.lt parduotuvių žemėlapiui](https://promolet.lt/parduotuves/):
 maisto prekių parduotuvės, prekybos centrai, vaistinės, kitos parduotuvės, orientyrai ir taromatai. Failai yra GitHub Pages
 Overpass API atsakymo formatu, aprašymas: https://aeronavtik.github.io/maza-kaina-osm/. Duomenys © OpenStreetMap bendraautoriai, ODbL.
-[Maža-Kaina.lt](https://maza-kaina.lt/) renka Lietuvos parduotuvių tinklų akcijų leidinius vienoje vietoje.
+[Promolet.lt](https://promolet.lt/) renka Lietuvos parduotuvių tinklų akcijų leidinius vienoje vietoje.
 
-Еженедельная выгрузка из OpenStreetMap для [карты магазинов](https://maza-kaina.lt/parduotuves/) сайта [Maža-Kaina.lt](https://maza-kaina.lt/): продуктовые магазины
+Еженедельная выгрузка из OpenStreetMap для [карты магазинов](https://promolet.lt/parduotuves/) сайта [Promolet.lt](https://promolet.lt/): продуктовые магазины
 и торговые центры, аптеки и промтовары, ориентиры (станции, автовокзалы, рынки, самоуправления, больницы, почта,
 церкви, музеи) и автоматы приёма тары — только Литва, обрезка по официальной границе.
 

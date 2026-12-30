@@ -1,6 +1,6 @@
 <?php
 /*
- Постобработка выгрузки OpenStreetMap для карты магазинов maza-kaina.lt (запускается в GitHub Actions).
+ Постобработка выгрузки OpenStreetMap для карты магазинов promolet.lt (запускается в GitHub Actions).
  Копия build.php из aeronavtik/mazacena-osm с литовскими границей, тегами и сетями.
 
  php build.php border border.geojson border-lt.geojson

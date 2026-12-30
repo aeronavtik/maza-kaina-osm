@@ -1,5 +1,5 @@
 # Еженедельная выгрузка магазинов, аптек, торговых центров и ориентиров Литвы из OpenStreetMap
-# для карты магазинов maza-kaina.lt (копия workflow aeronavtik/mazacena-osm с литовскими данными). Результат публикуется на GitHub Pages:
+# для карты магазинов promolet.lt (копия workflow aeronavtik/mazacena-osm с литовскими данными). Результат публикуется на GitHub Pages:
 #   https://<пользователь>.github.io/<репозиторий>/meta.json, food.json, other.json, places.json
 
 name: OSM export
